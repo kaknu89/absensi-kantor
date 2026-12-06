@@ -10,3 +10,9 @@ hitung mundur 5 detik → foto diambil → lokasi diambil → dikirim ke server 
 - Data absen hanya dikirim ke URL Web App Google Apps Script (`script.google.com/macros/s/.../exec`)
   yang tertera di link dari bot, dengan token bertanda tangan per karyawan.
 - Foto & data absen tersimpan di Google Drive / Google Sheet perusahaan.
+
+## Mode demo (dummy)
+
+Untuk mencoba atau mengubah tampilan tanpa bot dan server, buka `index.html?demo=1`
+(tambahkan `&j=pulang` untuk Absen Pulang). Alurnya sama, tapi tidak ada data yang dikirim:
+jawaban server dipalsukan, dan kalau lokasi gagal dipakai koordinat dummy.

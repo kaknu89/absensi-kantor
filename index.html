@@ -82,6 +82,8 @@
   var JENIS = (q.get('j') || '').toUpperCase() === 'PULANG' ? 'PULANG' : 'MASUK';
   var TOKEN = q.get('t') || '';
   var API = q.get('api') || '';
+  // mode demo (?demo=1): tanpa bot & server, untuk mencoba tampilan
+  var DEMO = q.get('demo') === '1';
   var COUNT = 5, MAXW = 720;
   var $ = function (id) { return document.getElementById(id); };
   var state = { foto: '', cam: 'live', loc: null, sent: false };
@@ -100,7 +102,8 @@
   function haptic(t) { try { tg && tg.HapticFeedback && tg.HapticFeedback.notificationOccurred(t); } catch (e) {} }
 
   // keamanan: hanya kirim ke Web App Google Apps Script
-  if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(API) || !/^\d+\.[0-9a-f]{20}$/.test(TOKEN)) {
+  if (DEMO) say('MODE DEMO — data tidak dikirim ke mana pun.', 'warn');
+  else if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(API) || !/^\d+\.[0-9a-f]{20}$/.test(TOKEN)) {
     say('Link absen tidak valid. Buka lagi dari tombol absen di bot Telegram.', 'bad'); show('closeBtn', true); return;
   }
 
@@ -184,7 +187,7 @@
       try { LM.isInited ? ask() : LM.init(ask); } catch (e) { useBrowser(); }
     } else useBrowser();
   }
-  function locFail(t) { step('s3', 'err'); say(t, 'bad'); show('retryLoc', true); haptic('error'); }
+  function locFail(t) { if (DEMO) return gotLoc({ lat: -6.2, lon: 106.816, acc: 50, src: 'demo' }); step('s3', 'err'); say(t, 'bad'); show('retryLoc', true); haptic('error'); }
   function gotLoc(l) { state.loc = l; step('s3', 'done'); say(''); send(); }
   $('retryLoc').onclick = getLoc;
   $('locSet').onclick = function () { try { tg.LocationManager.openSettings(); } catch (e) {} };
@@ -193,6 +196,13 @@
   function send() {
     if (state.sent) return;
     step('s4', 'on'); say('Mengirim absen…');
+    if (DEMO) {
+      return setTimeout(function () {
+        state.sent = true; step('s4', 'done'); haptic('success');
+        say('MODE DEMO: absen ' + JENIS + ' berhasil (dummy).\nLokasi: ' + state.loc.lat.toFixed(5) + ', ' + state.loc.lon.toFixed(5) + ' (' + state.loc.src + ')', 'ok');
+        show('retryCam', true);
+      }, 800);
+    }
     var body = JSON.stringify({ t: TOKEN, j: JENIS, f: state.foto, lat: state.loc.lat, lon: state.loc.lon, acc: state.loc.acc, src: state.loc.src, cam: state.cam,
       dev: stamp(new Date()), plat: tg ? tg.platform : '' });
     fetch(API + '?absen=1', { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: body, redirect: 'follow' })
